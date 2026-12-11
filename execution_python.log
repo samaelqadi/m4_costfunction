@@ -1,0 +1,43 @@
+test_atomic_conflicting_operations (test_costfunction.TestCost.test_atomic_conflicting_operations) ... ok
+test_bad_geometry_withdrawal (test_costfunction.TestCost.test_bad_geometry_withdrawal) ... ok
+test_bad_revision_or_unknown_scope_fails_closed (test_costfunction.TestCost.test_bad_revision_or_unknown_scope_fails_closed) ... ok
+test_bounded_cache_long_mission (test_costfunction.TestCost.test_bounded_cache_long_mission) ... ok
+test_cache_cost_dependencies (test_costfunction.TestCost.test_cache_cost_dependencies) ... ok
+test_cache_pose_budget (test_costfunction.TestCost.test_cache_pose_budget) ... ok
+test_cache_zero (test_costfunction.TestCost.test_cache_zero) ... ok
+test_conflict_and_recovery (test_costfunction.TestCost.test_conflict_and_recovery) ... ok
+test_crawl_direction_and_slopes (test_costfunction.TestCost.test_crawl_direction_and_slopes) ... ok
+test_equal_aggregates_different_flight (test_costfunction.TestCost.test_equal_aggregates_different_flight) ... ok
+test_flight_straight (test_costfunction.TestCost.test_flight_straight) ... ok
+test_geometry_consistency (test_costfunction.TestCost.test_geometry_consistency) ... ok
+test_initial_and_withdraw_restore (test_costfunction.TestCost.test_initial_and_withdraw_restore) ... ok
+test_missing_fields_invalid_types (test_costfunction.TestCost.test_missing_fields_invalid_types) ... ok
+test_ordered_cross_edge (test_costfunction.TestCost.test_ordered_cross_edge) ... ok
+test_out_of_order_batches (test_costfunction.TestCost.test_out_of_order_batches) ... ok
+test_randomized_geometry_and_legacy_formula (test_costfunction.TestCost.test_randomized_geometry_and_legacy_formula) ... ok
+test_reset_and_foreign_messages (test_costfunction.TestCost.test_reset_and_foreign_messages) ... ok
+test_resync_not_older_than_seen (test_costfunction.TestCost.test_resync_not_older_than_seen) ... ok
+test_roots (test_costfunction.TestCost.test_roots) ... ok
+test_strict_horizontal_and_relative_consistency_at_all_scales (test_costfunction.TestCost.test_strict_horizontal_and_relative_consistency_at_all_scales) ... ok
+test_subdivision (test_costfunction.TestCost.test_subdivision) ... ok
+test_tiny_impossible_horizontal_withdrawal (test_costfunction.TestCost.test_tiny_impossible_horizontal_withdrawal) ... ok
+test_tiny_root_relative_resolution_and_pose_consistency (test_costfunction.TestCost.test_tiny_root_relative_resolution_and_pose_consistency) ... ok
+test_transition_once_and_rotation (test_costfunction.TestCost.test_transition_once_and_rotation) ... ok
+test_transport_fault_latches_until_resync (test_costfunction.TestCost.test_transport_fault_latches_until_resync) ... ok
+test_actual_cli_oversized_withdrawal_and_recovery (test_costfunction.TestTransport.test_actual_cli_oversized_withdrawal_and_recovery) ... ok
+test_actual_cli_tiny_inconsistent_distance_withdrawal (test_costfunction.TestTransport.test_actual_cli_tiny_inconsistent_distance_withdrawal) ... ok
+test_cli_default_large_recovery (test_costfunction.TestTransport.test_cli_default_large_recovery) ... ok
+test_cli_duplicate_before_graph_selected (test_costfunction.TestTransport.test_cli_duplicate_before_graph_selected) ... ok
+test_cli_duplicate_graph_scope (test_costfunction.TestTransport.test_cli_duplicate_graph_scope) ... ok
+test_cli_duplicate_nested_and_control_fields (test_costfunction.TestTransport.test_cli_duplicate_nested_and_control_fields) ... ok
+test_cli_duplicate_removal_fields (test_costfunction.TestTransport.test_cli_duplicate_removal_fields) ... ok
+test_cli_fault_without_active_graph (test_costfunction.TestTransport.test_cli_fault_without_active_graph) ... ok
+test_cli_invalid_encoding_and_json (test_costfunction.TestTransport.test_cli_invalid_encoding_and_json) ... ok
+test_cli_malformed_active_revision_withdrawal (test_costfunction.TestTransport.test_cli_malformed_active_revision_withdrawal) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 38.203s
+
+OK
+
+200000-edge recovery wire size: 42572930 bytes; incorrect weights: 0

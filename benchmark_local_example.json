@@ -1,0 +1,11 @@
+{
+  "backend": "python-exact",
+  "initial_edges": 100,
+  "initial_ms": 41.123839999272604,
+  "initial_edges_per_s": 2431.6795319155212,
+  "update_median_ms": 0.7224414998745488,
+  "update_max_ms": 2.1855570003026514,
+  "cache_hit_rate": 1.0,
+  "traced_python_peak_bytes": 183040,
+  "note": "Synthetic flat crawl workload; tracemalloc adds overhead, does not measure total RSS or flight workloads."
+}
