@@ -27,9 +27,10 @@ def emit(result):
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--backend',choices=['dafny','python'],default='dafny')
     p.add_argument('--cache-capacity',type=int,default=1024); p.add_argument('--max-batch-bytes',type=int,default=DEFAULT_MAX_BATCH_BYTES)
+    p.add_argument('--rotation-cost-per-rad',type=float,default=None,help='Explicit positive normalized rotation cost; required to price ROTATE edges')
     p.add_argument('--max-poses',type=int,default=4096); p.add_argument('--cache-pose-budget',type=int,default=32768); a=p.parse_args()
     core=DafnyKernel() if a.backend=='dafny' else PythonKernel()
-    service=CostFunction(kernel=core,cache_capacity=a.cache_capacity,max_batch_bytes=a.max_batch_bytes,max_poses=a.max_poses,cache_pose_budget=a.cache_pose_budget)
+    service=CostFunction(kernel=core,cache_capacity=a.cache_capacity,max_batch_bytes=a.max_batch_bytes,max_poses=a.max_poses,cache_pose_budget=a.cache_pose_budget,rotation_cost_per_rad=a.rotation_cost_per_rad)
     stream=sys.stdin.buffer
     while True:
         # Limit bytes before UTF-8 decoding or JSON parsing. Never accumulate

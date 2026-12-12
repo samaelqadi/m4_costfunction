@@ -1,0 +1,23 @@
+All nine original coefficients match both executable backends exactly.
+crawl_nonnegative unsat
+crawl_aggregation unsat
+shared_range unsat
+shared_monotone unsat
+air_nonnegative unsat
+air_aggregation unsat
+air_enclosure unsat
+flat_crawl unsat
+transition_once unsat
+gate_stale unsat
+gate_conflict unsat
+gate_duplicate unsat
+gate_next unsat
+gate_gap unsat
+horizontal_order_rejects_oversized_component unsat
+relative_tolerance_rejects_100x unsat
+relative_tolerance_does_not_hide_nonzero unsat
+17/17 counterexample queries UNSAT
+rotation_positive unsat
+rotation_monotone unsat
+rotation_additive unsat
+20/20 total counterexample queries UNSAT

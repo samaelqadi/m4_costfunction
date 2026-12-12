@@ -119,9 +119,10 @@ class Prepared:
     ascent: Q
     descent: Q
     xyz: tuple | None
+    rotation_rad: Q = Q(0)
     def key(self):
         if self.move in CRAWL: return ('CRAWL',self.length,self.ascent,self.descent)
-        if self.move=='ROTATE': return ('ROTATE',)
+        if self.move=='ROTATE': return ('ROTATE',self.rotation_rad)
         return (self.move,self.length,self.horizontal,self.ascent,self.descent,self.xyz)
 
 def prepare(edge, max_poses):
@@ -147,17 +148,21 @@ def prepare(edge, max_poses):
             check(isinstance(p,list) and len(p)==4,'pose must be [x_m,y_m,z_m,yaw_rad]')
             vals=tuple(num(v,'pose component') for v in p); pts.append(vals[:3])
         xyz=tuple(pts)
+    rotation_rad=Q(0)
     if m=='ROTATE':
+        rotation_rad=num(f.get('total_abs_yaw_change_rad'),'total_abs_yaw_change_rad')
+        check(rotation_rad>0,'ROTATE requires positive angular travel')
         check(L==H==A==D==0,'ROTATE must have zero translation')
         if xyz is not None: check(all(p==xyz[0] for p in xyz),'ROTATE geometry translates')
     if m in CRAWL:
+        check(L>0,'zero-length crawl')
         check(H>0 or A+D==0,'vertical-only crawl is invalid')
     if m=='FLY': check(L>0,'zero-length FLY')
     if m in AIR and xyz is None:
         # Contract: omission of geometry means straight represented translation.
         check(A==0 or D==0,'flight with both ascent and descent requires geometry')
         check(close(L,lower) or close(L,upper),'nonstraight flight requires geometry')
-    return Prepared(m,L,H,A,D,xyz)
+    return Prepared(m,L,H,A,D,xyz,rotation_rad)
 
 def flight_geometry(p):
     """Bounds on H, L, S; exact A and D of represented binary64 poses."""
@@ -175,9 +180,16 @@ def flight_geometry(p):
     check(p.move!='FLY' or H[1]+A+D>0,'zero-length FLY geometry')
     return H,S,A,D
 
-def bounds(p,kernel):
+def bounds(p,kernel,rotation_cost_per_rad=None):
     z=Q(0); one=Q(1)
-    if p.move=='ROTATE': return z,z
+    if p.move=='ROTATE':
+        check(rotation_cost_per_rad is not None,'rotation cost coefficient not configured')
+        check(rotation_cost_per_rad>0,'rotation cost coefficient must be positive')
+        # Existing flat-crawl coefficient is exactly one. Price the equivalent
+        # normalized crawl distance through the unchanged nine-term kernel.
+        c=kernel.price((p.rotation_rad*rotation_cost_per_rad,z,z,z,z,z,z,z,z))
+        check(c>0 and isfinite(float(c)) and float(c)>0,'rotation cost outside positive float64 range')
+        return c,c
     if p.move in CRAWL:
         # Small downward rounding of L vs D is handled by the original max.
         # Valid physical paths have L>=D, so this equals sum of legacy pieces.
@@ -213,12 +225,14 @@ class CostFunction:
     No active graph, per-edge ledger, node registry, or route decisions.
     Calls are serialized. Caller must apply output atomically in graph revision order.
     """
-    def __init__(self, *, kernel=None, cache_capacity=1024, max_batch_bytes=DEFAULT_MAX_BATCH_BYTES, max_poses=4096, cache_pose_budget=32768):
+    def __init__(self, *, kernel=None, cache_capacity=1024, max_batch_bytes=DEFAULT_MAX_BATCH_BYTES, max_poses=4096, cache_pose_budget=32768, rotation_cost_per_rad=None):
         check(type(cache_capacity) is int and cache_capacity>=0,'invalid cache capacity')
         check(type(max_batch_bytes) is int and max_batch_bytes>0,'invalid batch limit')
         check(type(max_poses) is int and max_poses>=2,'invalid pose limit')
         check(type(cache_pose_budget) is int and cache_pose_budget>=0,'invalid cache pose budget')
         self.cache_pose_budget=cache_pose_budget
+        self._rotation_cost_per_rad=None if rotation_cost_per_rad is None else num(rotation_cost_per_rad,'rotation_cost_per_rad')
+        check(self._rotation_cost_per_rad is None or self._rotation_cost_per_rad>0,'rotation cost coefficient must be positive')
         self.kernel=kernel if kernel is not None else PythonKernel()
         self.cap=cache_capacity; self.max_batch_bytes=max_batch_bytes; self.max_poses=max_poses
         self._lock=threading.RLock(); self.cache=OrderedDict(); self.graph_id=None
@@ -321,8 +335,10 @@ class CostFunction:
                         if key in cache:
                             a,b=cache[key]; cache.move_to_end(key); hits+=1
                         else:
-                            a,b=bounds(p,self.kernel)
-                        publication=dict(edge_id=eid,operation='PUBLISH',weight=float((a+b)/2),
+                            a,b=bounds(p,self.kernel,self._rotation_cost_per_rad)
+                        weight=float((a+b)/2)
+                        check(isfinite(weight) and weight>0,'weight outside positive float64 range')
+                        publication=dict(edge_id=eid,operation='PUBLISH',weight=weight,
                                          cost_lower=outward(a,False),cost_upper=outward(b,True))
                         if key not in cache and self.cap and poses_in_key(key)<=self.cache_pose_budget:
                             size=poses_in_key(key)

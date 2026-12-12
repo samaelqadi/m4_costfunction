@@ -42,8 +42,41 @@ class TestCost(unittest.TestCase):
         self.assertEqual(self.price(edge(move='LAND',L=5,H=4,A=3))[0],c+WEIGHTS[7])
         self.assertEqual(self.price(edge(move='TAKEOFF',L=0,H=0)),(WEIGHTS[6],)*2)
         self.assertEqual(self.price(edge(move='LAND',L=0,H=0)),(WEIGHTS[7],)*2)
-        self.assertEqual(self.price(edge(move='ROTATE',L=0,H=0)),(0,0))
+        r=edge(move='ROTATE',L=0,H=0);r['features']['total_abs_yaw_change_rad']=1.5
+        self.assertEqual(bounds(prepare(r,4096),self.k,Q(1,2)),(Q(3,4),)*2)
+        self.assertRaises(ValueError,self.price,r)
         self.assertRaises(ValueError,self.price,edge(move='ROTATE'))
+    def test_rotation_angle_cache_and_updates(self):
+        s=CostFunction(kernel=self.k,rotation_cost_per_rad=0.5);s.select_graph('mission-1')
+        def rot(i,a):
+            e=edge(i,move='ROTATE',L=0,H=0);e['features']['total_abs_yaw_change_rad']=a;return e
+        r=s.process(snapshot(edges=[rot(1,1.),rot(2,2.),rot(3,1.)]))
+        self.assertEqual([x['weight'] for x in r['weights']],[0.5,1.,0.5]);self.assertEqual(r['cache_hits'],1)
+        r=s.process(delta(2,1,updated=[rot(1,3.)]));self.assertEqual(r['weights'][0]['weight'],1.5);self.assertEqual(r['cache_hits'],0)
+        r=s.process(delta(3,2,updated=[rot(1,0.)]));self.assertEqual(r['weights'][0]['operation'],'WITHDRAW')
+        r=s.process(delta(4,3,updated=[rot(1,1.)]));self.assertEqual(r['weights'][0]['weight'],0.5);self.assertEqual(r['cache_hits'],1)
+    def test_rotation_invalid_inputs_and_configuration(self):
+        e=edge(move='ROTATE',L=0,H=0)
+        for bad in (0,-1,True,None,float('nan'),float('inf')):
+            e['features']['total_abs_yaw_change_rad']=bad
+            self.assertRaises(ValueError,prepare,e,4096)
+            if bad is not None:self.assertRaises(ValueError,CostFunction,rotation_cost_per_rad=bad)
+        del e['features']['total_abs_yaw_change_rad'];self.assertRaises(ValueError,prepare,e,4096)
+        e['features']['total_abs_yaw_change_rad']=1.
+        p=prepare(e,4096);self.assertRaises(ValueError,bounds,p,self.k)
+        self.assertRaises(ValueError,bounds,p,self.k,Q(0))
+        e['geometry']=[[0,0,0,0],[1,0,0,1]];self.assertRaises(ValueError,prepare,e,4096)
+    def test_degenerate_crawl_never_published(self):
+        r=self.s.process(snapshot(edges=[edge(move='CRAWL_FORWARD',L=0,H=0),edge(2,move='CRAWL_BACKWARD',L=0,H=0)]))
+        self.assertEqual([x['operation'] for x in r['weights']],['WITHDRAW','WITHDRAW'])
+    def test_rotation_additivity_and_extremes(self):
+        def price(a,k):
+            e=edge(move='ROTATE',L=0,H=0);e['features']['total_abs_yaw_change_rad']=a
+            return bounds(prepare(e,4096),self.k,k)[0]
+        for a,b in [(0.25,0.5),(1.,2.),(4.,8.)]:
+            self.assertEqual(price(a+b,Q(1,2)),price(a,Q(1,2))+price(b,Q(1,2)))
+        self.assertRaises(ValueError,price,5e-324,Q(1,2))
+        with self.assertRaises((ValueError,OverflowError)):price(1e308,Q(10))
     def test_subdivision(self):
         a=edge(move='TAKEOFF',L=5,H=4,A=3,geo=poses((0,0),(4,3)))
         b=edge(move='TAKEOFF',L=5,H=4,A=3,geo=poses((0,0),(2,1.5),(4,3)))
@@ -189,6 +222,14 @@ class TestTransport(unittest.TestCase):
         self.assertEqual(r.returncode,0,r.stderr.decode(errors='replace'))
         return [json.loads(line) for line in r.stdout.splitlines()]
 
+    def test_rotation_cli(self):
+        backend='dafny' if os.getenv('M4_TEST_BACKEND')=='dafny' else 'python'
+        e=edge(move='ROTATE',L=0,H=0);e['features']['total_abs_yaw_change_rad']=2.
+        data='\n'.join(map(json.dumps,[{'control':'SELECT_GRAPH','graph_id':'mission-1'},snapshot(edges=[e])]))+'\n'
+        for args,operation in [([], 'WITHDRAW'),(['--rotation-cost-per-rad','0.5'],'PUBLISH')]:
+            r=subprocess.run([sys.executable,'run_costfunction.py','--backend',backend]+args,input=data,text=True,capture_output=True,cwd=Path(__file__).parent,check=True)
+            w=json.loads(r.stdout.splitlines()[1])['weights'][0];self.assertEqual(w['operation'],operation)
+            if operation=='PUBLISH':self.assertEqual(w['weight'],1.)
     def test_actual_cli_oversized_withdrawal_and_recovery(self):
         oversized=delta(2,1,removed=[1]);oversized['padding']='x'*10000
         r=self.run_cli([{'control':'SELECT_GRAPH','graph_id':'mission-1'},snapshot(edges=[edge()]),oversized,

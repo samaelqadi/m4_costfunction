@@ -1,0 +1,16 @@
+{
+  "release": "M4_COSTFUNCTION_RELEASE_V4_AUDITED",
+  "default_max_batch_bytes": 67108864,
+  "sha256": {
+    "m4_costfunction.py": "58bb393660b082811f295b7d7bfcba81946c4f484b356cb105159e3b3e3ada15",
+    "run_costfunction.py": "353ef5b184bff7ae4e3db73ee5d564a5408f89e304f439634d618d038bb39175",
+    "M4Kernel.dfy": "27047ef3fc742ad57dc59f40081237c119b110c9ddc907f5e9fa67f796e76f3e",
+    "test_costfunction.py": "5e9969546d51fcb6be859923307bed1e3a8b522538808b51d8c356d07c9c626e",
+    "check_math.py": "c01811b726332c117483bcd9b1bd3c4e67325af5c750257ed673c2195253c87c",
+    "BUILD_DAFNY.cmd": "bb9435c0e690bc547373013b99f4a595a04ee6a0ae7b22483e95f3c4574e13b8",
+    "RUN_FINAL_VERIFICATION.cmd": "d73646b90c059c51c43fbf163cac15a1df8d44d10bca8dca29d95fc17ea8103e",
+    "RUN_SIM_CHECK.cmd": "a95d76a5705f53f2ceb2428da8a62ae1413cef2e8155fed71fc05c379f340acb",
+    "example_requests.jsonl": "01951043260ce2e50ba37e8688d664eadecfd052cf22f3a4303b1000e98e3fda",
+    "benchmark.py": "f4f1158b321cf63cfeba3f898e49f8fe4e7cc39260148d7476954722672bb80b"
+  }
+}

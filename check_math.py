@@ -51,3 +51,18 @@ checks=[
 for name,assume,claim in checks:
     r=solve(pre+f'\n(assert {assume})\n(assert (not {claim}))');print(name,r);assert r=='unsat',r
 print(f'{len(checks)}/{len(checks)} counterexample queries UNSAT')
+
+# New rotation policy: an explicitly configured positive coefficient, not a
+# learned coefficient. These exact-real properties do not prove the adapter.
+rot_pre='''(set-logic QF_NRA)
+(declare-const k Real)(declare-const a Real)(declare-const b Real)
+(define-fun rot ((x Real)) Real (* k x))
+'''
+rot_checks=[
+ ('rotation_positive','(and (> k 0) (> a 0))','(> (rot a) 0)'),
+ ('rotation_monotone','(and (> k 0) (>= a 0) (> b a))','(> (rot b) (rot a))'),
+ ('rotation_additive','(and (> k 0) (>= a 0) (>= b 0))','(= (rot (+ a b)) (+ (rot a) (rot b)))'),
+]
+for name,assume,claim in rot_checks:
+    r=solve(rot_pre+f'\n(assert {assume})\n(assert (not {claim}))');print(name,r);assert r=='unsat',r
+print(f'{len(checks)+len(rot_checks)}/{len(checks)+len(rot_checks)} total counterexample queries UNSAT')
